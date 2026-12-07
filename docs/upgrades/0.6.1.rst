@@ -36,12 +36,32 @@ Coordinate the rollout
    incompatible keys outside the active ``publickeys/`` and
    ``historical_keys/`` directories. The Admin validates active keys at startup
    and publishes historical entries from the files supplied to it.
-3. Use ``regenerate_entity``, ``renew_subordinates`` and ``reissue_alltms`` to
+3. Before renewal, check each affected subordinate's stored JWKS in the
+   Admin. If it contains a draft-03 key that 0.6.1 cannot load or lacks
+   the new signing key, confirm the replacement public key thumbprints
+   with the subordinate operator through an established trusted channel.
+   Once the subordinate serves an Entity Configuration signed with the new
+   key, send the authenticated public JWKS in the ``jwks`` field of
+   ``POST /api/v1/subordinates/{id}``. Exclude incompatible keys and include
+   the record's current ``metadata``, ``forced_metadata``, ``active``,
+   ``autorenew``, ``valid_for`` and ``additional_claims`` in this full edit.
+   Expect HTTP 200. The edit verifies the configuration with the supplied
+   keys and saves them in the database for subsequent renewals.
+4. Use ``regenerate_entity``, ``renew_subordinates`` and ``reissue_alltms`` to
    replace affected Entity Configurations, Subordinate Statements and trust
-   marks. If publishing historical keys, regenerate the signed JWK Set
-   through ``POST /api/v1/server/historical_keys``. Ask peers to replace any
-   incompatible signed objects they issue. See
+   marks. Check the renewal summary for failures and ask peers to replace
+   any incompatible signed objects they issue. See
    :doc:`../guides/management-commands` for command usage.
-4. Verify the served Entity Configuration against the expected public key.
+5. If compatible historical keys with an ``exp`` field remain, regenerate
+   the signed JWK Set with ``POST /api/v1/server/historical_keys`` and expect
+   HTTP 201. If all historical keys were archived, the POST returns HTTP
+   404 and leaves the previous JWT in Redis. To withdraw it, run the
+   following against the Redis database used by the Trust Anchor
+   (shown for the bundled Compose configuration)::
+
+      docker compose exec -T redis redis-cli DEL inmor:historical_keys
+
+   Confirm that ``GET /historical_keys`` on the Trust Anchor returns HTTP 404.
+6. Verify the served Entity Configuration against the expected public key.
    Resolve a known subordinate and check the status of a reissued trust mark
    before resuming automation.

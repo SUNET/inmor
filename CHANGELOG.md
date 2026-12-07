@@ -1,7 +1,8 @@
 <a id='changelog-0.6.1'></a>
 # 0.6.1 - 2026-12-07
 
-See the [0.6.1 upgrade guide](docs/upgrades/0.6.1.rst) before upgrading a federation that uses composite signing keys.
+See the [0.6.1 upgrade guide](docs/upgrades/0.6.1.rst) before upgrading a
+federation that uses composite signing keys.
 
 ## Breaking changes
 
