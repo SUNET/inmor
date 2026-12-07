@@ -1,13 +1,13 @@
 [project]
 name = "inmoradmin"
 authors = [{name = "Kushal Das", email = "kushal@sunet.se"}]
-version = "0.6.0"
+version = "0.6.1"
 description = "Inmor Trust Anchor Admin portal"
 license = { file="LICENSE" }
 requires-python = '>=3.14'
 
 dependencies = [
-	"pyjosers>=0.4.1",
+	"pyjosers>=0.5.0",
 	"oidfpolicy>=0.3.0",
 	"httpx",
 	"redis",
@@ -51,9 +51,9 @@ Home = "https://github.com/SUNET/inmor"
 # date which uv resolves against the local timezone) keeps `uv sync
 # --locked` builds reproducible across hosts and the UTC build container.
 # Bump deliberately when updating dependencies.
-exclude-newer = "2026-11-01T00:00:00Z"
-# Allow the pyjosers and oidfpolicy releases used by the Admin.
-exclude-newer-package = { pyjosers = "2026-11-19T00:00:00Z", oidfpolicy = "2026-11-21T00:00:00Z" }
+exclude-newer = "2026-12-01T00:00:00Z"
+# Allow the pyjosers release that implements draft-07 composite signatures.
+exclude-newer-package = { pyjosers = "2026-12-08T00:00:00Z" }
 
 [tool.pyright]
 stubPath = "typings"
@@ -112,9 +112,9 @@ exclude = [
 [tool.ty.rules]
 # ty is pre-1.0 and its newer releases report substantially more diagnostics.
 # Keep them visible without turning this dependency update into a typing rewrite.
-unresolved-attribute = "warn"
+missing-attribute = "warn"
 invalid-argument-type = "warn"
-invalid-method-override = "warn"
+incompatible-method-override = "warn"
 unused-type-ignore-comment = "warn"
 
 [tool.pytest.ini_options]

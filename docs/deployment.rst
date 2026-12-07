@@ -2,7 +2,7 @@ Docker Compose Deployment
 =========================
 
 This guide covers deploying Inmor using Docker Compose for production environments.
-For an existing deployment, follow :doc:`upgrades/0.6.0` before starting the
+For an existing deployment, follow :doc:`upgrades/0.6.1` before starting the
 new images.
 
 .. danger::
@@ -55,7 +55,7 @@ The Docker Compose setup includes 5 services:
 
    services:
      ta:
-       image: docker.sunet.se/inmor:0.6.0
+       image: docker.sunet.se/inmor:0.6.1
        ports:
          - "8080:8080"
        depends_on:
@@ -63,7 +63,7 @@ The Docker Compose setup includes 5 services:
            condition: service_healthy
 
      admin:
-       image: docker.sunet.se/inmor-admin:0.6.0
+       image: docker.sunet.se/inmor-admin:0.6.1
        ports:
          - "8000:8000"
        depends_on:
@@ -82,7 +82,7 @@ The Docker Compose setup includes 5 services:
        image: redis:7-alpine
 
      frontend:
-       image: docker.sunet.se/inmor-frontend:0.6.0
+       image: docker.sunet.se/inmor-frontend:0.6.1
        depends_on:
          - admin
        ports:
@@ -788,7 +788,7 @@ to, then run the generator::
    mkdir -p keys
    sudo chown 999:999 keys
 
-   docker run --rm -v ./keys:/data docker.sunet.se/inmor:0.6.0 \
+   docker run --rm -v ./keys:/data docker.sunet.se/inmor:0.6.1 \
      /app/inmor-keygeneration --type=RS256 --output=/data
 
 This writes two files into the ``keys`` directory:
@@ -848,14 +848,15 @@ One composite key produces one signature containing both components.
    * - Pure ML-DSA
      - ``ML-DSA-44``, ``ML-DSA-65``, ``ML-DSA-87``
    * - Composite with ECDSA
-     - ``ML-DSA-44-ES256``, ``ML-DSA-65-ES256``, ``ML-DSA-87-ES384``
-   * - Composite with Edwards curves
-     - ``ML-DSA-44-Ed25519``, ``ML-DSA-65-Ed25519``, ``ML-DSA-87-Ed448``
+     - ``ML-DSA-44-ES256``, ``ML-DSA-65-ES256``, ``ML-DSA-65-ES384``, ``ML-DSA-87-ES384``
+   * - Composite with Ed25519
+     - ``ML-DSA-44-Ed25519``
 
 Pure ML-DSA uses `RFC 9964 <https://www.rfc-editor.org/rfc/rfc9964.html>`_.
 For composites, confirm that peers implement
-`draft-ietf-jose-pq-composite-sigs-03 <https://datatracker.ietf.org/doc/html/draft-ietf-jose-pq-composite-sigs-03>`_.
-Later revisions can change the wire format.
+`draft-ietf-jose-pq-composite-sigs-07 <https://datatracker.ietf.org/doc/html/draft-ietf-jose-pq-composite-sigs-07>`_.
+For a deployment using draft-03, follow :doc:`upgrades/0.6.1` to replace
+incompatible composite keys and signed objects.
 
 Generate a pure ML-DSA key from the source checkout::
 
@@ -867,13 +868,13 @@ Generate a composite key with an image built from the same checkout::
    docker build -t inmor:pqc .
    sudo install -d -o 999 -g 999 -m 0750 ./keys/composite
    docker run --rm -v "$PWD/keys/composite:/data" inmor:pqc \
-     /app/inmor-keygeneration --type ML-DSA-65-Ed25519 --output /data
+     /app/inmor-keygeneration --type ML-DSA-65-ES384 --output /data
 
 Inspect the public half of the first pair::
 
    jq '{kty, alg, use, kid, has_private: has("priv")}' ./keys/pure/publickeys/*.json
 
-For rotation, upgrade verifiers and confirm peer support first. Add the new
+For routine rotation between compatible keys, confirm peer support first. Add the new
 public key to the current ``publickeys/`` directory, reload both services and
 run ``python manage.py regenerate_entity`` in the Admin. Allow peers to
 refresh their cached JWKS. Mount the new ``private.json`` and the combined

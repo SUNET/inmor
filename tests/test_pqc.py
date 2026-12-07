@@ -11,7 +11,8 @@ from pathlib import Path
 import httpx
 import port_for
 import pytest
-from pyjosers import JWK, JWKSet, jws
+from pyjosers import JWK, JWKSet, jwk, jws
+from pyjosers.algorithms import JWS_ALGORITHMS
 
 from admin.common.signing import PQC_ALGORITHMS, create_signed_jwt, verify_federation_jwt
 
@@ -19,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_development_pqc_keys(tmp_path):
+    """Generate a keypair for every PQC signature supported by pyjosers."""
     subprocess.run(
         [sys.executable, ROOT / "scripts/create-keys.py", "--pqc", "all"], cwd=tmp_path, check=True
     )
@@ -29,7 +31,9 @@ def test_development_pqc_keys(tmp_path):
         public = tmp_path / "publickeys" / path.name
         assert json.loads(public.read_text()) == key.export_public(as_dict=True)
         algorithms.append(key["alg"])
-    assert sorted(algorithms) == sorted(PQC_ALGORITHMS)
+    # pyjosers 0.5 exposes its pure and composite PQC signatures as ML-DSA.
+    upstream_algorithms = sorted(alg for alg in JWS_ALGORITHMS if alg.startswith("ML-DSA-"))
+    assert sorted(algorithms) == sorted(PQC_ALGORITHMS) == upstream_algorithms
     assert not (tmp_path / "private.json").exists()
 
 
@@ -109,12 +113,21 @@ def test_pqc_trust_mark_status(alg, tmp_path, rdb):
             server.terminate()
 
 
-def test_composite_draft_03_vector():
-    # Appendix A.1, first example. Its signed payload is plain text.
+def test_composite_draft_03_vector_is_rejected():
+    """Reject the old ECDSA key encoding even though draft-07 keeps the alg name."""
     vector = json.loads((ROOT / "tests/data/composite-03.json").read_text())
+    # Draft-07 includes the uncompressed X9.62 point prefix in the public key.
+    with pytest.raises(jwk.InvalidJWKValue, match=r"`pub` must be 1377 bytes"):
+        JWK(**vector["jwk"])
+
+
+def test_composite_draft_07_vector():
+    """Verify the new ML-DSA-65-ES384 signature against the IETF example."""
+    # Appendix A.1 signs plain text, so verify this vector as JWS.
+    vector = json.loads((ROOT / "tests/data/composite-07.json").read_text())
     key = JWK(**vector["jwk"])
     assert key.kid == key.thumbprint()
     signed = jws.JWS()
     signed.deserialize(vector["jws"])
-    signed.verify(key)
+    signed.verify(key, alg=key["alg"])
     assert signed.payload == b"It's a dangerous business, Frodo, going out your door."
