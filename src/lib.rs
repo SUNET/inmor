@@ -1516,7 +1516,8 @@ pub fn get_unverified_payload_header(data: &str) -> Result<(Claims, JoseHeader)>
 ///
 /// `EdDSA` covers both Ed25519 and Ed448 keys; `Ed25519` and `Ed448` are the
 /// fully specified RFC 9864 names for the same signatures.
-const ACCEPTED_JWS_ALGORITHMS: [JwsAlgorithm; 17] = [
+/// The AKP entries follow RFC 9964 and draft-07 composite JWS.
+const ACCEPTED_JWS_ALGORITHMS: [JwsAlgorithm; 16] = [
     JwsAlgorithm::RS256,
     JwsAlgorithm::PS256,
     JwsAlgorithm::ES256,
@@ -1530,10 +1531,9 @@ const ACCEPTED_JWS_ALGORITHMS: [JwsAlgorithm; 17] = [
     JwsAlgorithm::MlDsa87,
     JwsAlgorithm::MlDsa44Es256,
     JwsAlgorithm::MlDsa65Es256,
+    JwsAlgorithm::MlDsa65Es384,
     JwsAlgorithm::MlDsa87Es384,
     JwsAlgorithm::MlDsa44Ed25519,
-    JwsAlgorithm::MlDsa65Ed25519,
-    JwsAlgorithm::MlDsa87Ed448,
 ];
 
 /// Verify JWT *signature only* against the given JWKS (or the JWT's own inline

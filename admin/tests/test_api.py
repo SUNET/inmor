@@ -1473,7 +1473,7 @@ def test_self_validate_with_jwks_uri(monkeypatch):
     assert payload["jwks_uri"] == jwks_url
 
 
-@pytest.mark.parametrize("alg", ("ML-DSA-65-Ed25519", "RS384"))
+@pytest.mark.parametrize("alg", ("ML-DSA-65-ES384", "RS384"))
 def test_federation_verification_policy(alg, monkeypatch):
     from unittest.mock import Mock
 

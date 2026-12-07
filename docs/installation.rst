@@ -2,8 +2,8 @@ Installation
 ============
 
 This guide covers how to install and set up Inmor Trust Anchor for development and production use.
-For an existing 0.5.1 deployment, follow :doc:`upgrades/0.6.0` before
-starting the new services.
+For an existing deployment, follow :doc:`upgrades/0.6.1` before starting
+the new services.
 
 Prerequisites
 -------------
@@ -125,7 +125,9 @@ cryptographic implementation and the same federation signature algorithm allowli
 When the Admin self-verifies an entity configuration, it allows 60 seconds of
 leeway for ``exp`` and ``nbf``. The Trust Anchor checks those claims with zero leeway.
 
-The Admin requires pyjosers 0.4.1 or later. It signs timezone-aware UTC
+Inmor 0.6.1 uses jose-rs 0.14.0 and requires pyjosers 0.5.0 or later.
+If you use composite signing keys, follow :doc:`upgrades/0.6.1` before
+rolling out either service. The Admin signs timezone-aware UTC
 datetimes as NumericDate values, retaining fractional seconds when present.
 Statements are signed with the ``alg`` stored on the signing key. Edwards
 curve keys are stored with the fully specified names ``Ed25519`` and
@@ -136,7 +138,7 @@ The Trust Anchor applies the following rules during verification.
 
 * When verifying entity statements, trust marks and signed JWK Sets, the
   Trust Anchor accepts the header algorithms ``RS256``, ``PS256``, ``ES256``,
-  ``ES384``, ``ES512``, ``EdDSA``, ``Ed25519`` and ``Ed448``, plus the nine algorithms in
+  ``ES384``, ``ES512``, ``EdDSA``, ``Ed25519`` and ``Ed448``, plus the eight algorithms in
   :ref:`pqc-signing-keys`. Any other
   algorithm, including ``none``, is rejected.
 * A key published with ``alg`` set to ``Ed25519`` or ``Ed448`` verifies

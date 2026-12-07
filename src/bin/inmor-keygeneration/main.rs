@@ -37,6 +37,7 @@ struct Cli {
 }
 
 /// Supported signing key types, named after their JWK `alg` value.
+/// Composite choices use the draft-07 JOSE identifiers.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, ValueEnum)]
 enum KeyType {
     #[value(name = "RS256")]
@@ -63,14 +64,12 @@ enum KeyType {
     MlDsa44Es256,
     #[value(name = "ML-DSA-65-ES256")]
     MlDsa65Es256,
+    #[value(name = "ML-DSA-65-ES384")]
+    MlDsa65Es384,
     #[value(name = "ML-DSA-87-ES384")]
     MlDsa87Es384,
     #[value(name = "ML-DSA-44-Ed25519")]
     MlDsa44Ed25519,
-    #[value(name = "ML-DSA-65-Ed25519")]
-    MlDsa65Ed25519,
-    #[value(name = "ML-DSA-87-Ed448")]
-    MlDsa87Ed448,
 }
 
 impl KeyType {
@@ -108,17 +107,14 @@ fn generate_keypair(key_type: KeyType) -> Result<(Jwk, Jwk)> {
         KeyType::MlDsa65Es256 => {
             jwk::generate_composite_mldsa(CompositeMlDsaVariant::MlDsa65Es256)?
         }
+        KeyType::MlDsa65Es384 => {
+            jwk::generate_composite_mldsa(CompositeMlDsaVariant::MlDsa65Es384)?
+        }
         KeyType::MlDsa87Es384 => {
             jwk::generate_composite_mldsa(CompositeMlDsaVariant::MlDsa87Es384)?
         }
         KeyType::MlDsa44Ed25519 => {
             jwk::generate_composite_mldsa(CompositeMlDsaVariant::MlDsa44Ed25519)?
-        }
-        KeyType::MlDsa65Ed25519 => {
-            jwk::generate_composite_mldsa(CompositeMlDsaVariant::MlDsa65Ed25519)?
-        }
-        KeyType::MlDsa87Ed448 => {
-            jwk::generate_composite_mldsa(CompositeMlDsaVariant::MlDsa87Ed448)?
         }
     };
     let public = private.to_public_jwk();

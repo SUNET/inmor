@@ -1,13 +1,13 @@
 [project]
 name = "pyinmor"
 authors = [{name = "Kushal Das", email = "kushal@sunet.se"}]
-version = "0.6.0"
+version = "0.6.1"
 description = "Inmor Trust Anchor"
 license = { file="LICENSE" }
 requires-python = '>=3.14'
 
 dependencies = [
-	"pyjosers>=0.4.1",
+	"pyjosers>=0.5.0",
 	"httpx",
 	"redis",
 	"port-for",
@@ -28,9 +28,9 @@ Home = "https://github.com/SUNET/inmor"
 # date which uv resolves against the local timezone) keeps `uv sync
 # --locked` builds reproducible across hosts and the UTC build container.
 # Bump deliberately when updating dependencies.
-exclude-newer = "2026-11-01T00:00:00Z"
-# Allow the pyjosers release used for JWK metadata assignment and exact JWT dates.
-exclude-newer-package = { pyjosers = "2026-11-19T00:00:00Z" }
+exclude-newer = "2026-12-01T00:00:00Z"
+# Allow the pyjosers release that implements draft-07 composite signatures.
+exclude-newer-package = { pyjosers = "2026-12-08T00:00:00Z" }
 
 [tool.pyright]
 stubPath = "typings"

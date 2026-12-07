@@ -1,3 +1,33 @@
+<a id='changelog-0.6.1'></a>
+# 0.6.1 - 2026-12-07
+
+See the [0.6.1 upgrade guide](docs/upgrades/0.6.1.rst) before upgrading a federation that uses composite signing keys.
+
+## Breaking changes
+
+- The Trust Anchor and Admin now use draft-07 composite signatures.
+  Draft-03 ECDSA composite keys and signatures are incompatible, even where
+  their algorithm names are still used. Generate fresh keys with new
+  thumbprint-derived IDs and reissue affected statements and trust marks.
+  Draft-07 removes `ML-DSA-65-Ed25519` and `ML-DSA-87-Ed448`.
+
+## Changes
+
+- Add `ML-DSA-65-ES384` throughout federation signing, verification and key
+  generation. Both services support all five draft-07 composites and all
+  three RFC 9964 pure ML-DSA signatures.
+
+## Dependencies
+
+- Upgrade to `jose-rs` 0.14.0, `kryptering` 0.8.0 and `pyjosers` 0.5.0.
+  Refresh Rust, Python and frontend dependencies and lockfiles.
+- The frontend build uses TypeScript 6.0.3 because Vue's type checker still
+  requires TypeScript below 7.
+- Disable the unused Actix cookie feature to remove the dependency affected
+  by RUSTSEC-2026-0594.
+- Advance both Python dependency cooling cutoffs to December 1, 2026,
+  with a package-specific exception for the December 7 `pyjosers` release.
+
 <a id='changelog-0.6.0'></a>
 # 0.6.0 - 2026-11-26
 

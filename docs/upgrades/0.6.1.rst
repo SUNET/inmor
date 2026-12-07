@@ -1,0 +1,47 @@
+Upgrade to Inmor 0.6.1
+======================
+
+Inmor 0.6.1 was released on December 7, 2026. If upgrading from a version
+earlier than 0.6.0, also follow :doc:`0.6.0`.
+
+Check composite signing keys before deployment
+----------------------------------------------
+
+The Trust Anchor and Admin now implement revision 07 of the JOSE composite
+signature draft. It adds ``ML-DSA-65-ES384`` and removes
+``ML-DSA-65-Ed25519`` and ``ML-DSA-87-Ed448``. The three pure RFC 9964
+ML-DSA algorithms and the classical signing algorithms can continue using
+their existing keys and statements.
+
+Draft-03 ECDSA composite public keys, private keys and signatures use a
+different encoding from draft-07, even for algorithms that keep their names.
+Replace draft-03 ECDSA keys and keys for the two removed algorithms. If you
+use ``ML-DSA-44-Ed25519``, verify existing signatures with the 0.6.1 release
+and your peers before relying on them across the upgrade.
+
+Coordinate the rollout
+----------------------
+
+1. Check the ``alg`` values and draft versions used by the Trust Anchor, Admin
+   and federation peers, including external anchors used by ``/resolve``.
+   Generate replacement composite keys with the 0.6.1
+   ``inmor-keygeneration`` and use their new thumbprint-derived ``kid`` values.
+   To permit a staggered upgrade, move affected signers to a pure ML-DSA or
+   classical algorithm already supported by every verifier and reissue their
+   signed objects before deploying 0.6.1. See :ref:`pqc-signing-keys`.
+2. Pause Admin writes and scheduled renewals. Deploy the Trust Anchor, Admin
+   and matching frontend together. For a coordinated composite cutover,
+   configure the replacement private key in both services and arrange for
+   peers to refresh their public key sets during the cutover. Archive
+   incompatible keys outside the active ``publickeys/`` and
+   ``historical_keys/`` directories. The Admin validates active keys at startup
+   and publishes historical entries from the files supplied to it.
+3. Use ``regenerate_entity``, ``renew_subordinates`` and ``reissue_alltms`` to
+   replace affected Entity Configurations, Subordinate Statements and trust
+   marks. If publishing historical keys, regenerate the signed JWK Set
+   through ``POST /api/v1/server/historical_keys``. Ask peers to replace any
+   incompatible signed objects they issue. See
+   :doc:`../guides/management-commands` for command usage.
+4. Verify the served Entity Configuration against the expected public key.
+   Resolve a known subordinate and check the status of a reissued trust mark
+   before resuming automation.

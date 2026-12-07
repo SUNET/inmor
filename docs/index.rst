@@ -4,7 +4,7 @@ Inmor Trust Anchor Documentation
 Inmor is a Trust Anchor (TA) implementation for `OpenID Federation 1.1 <https://openid.net/specs/openid-federation-1_1.html>`_.
 It provides a complete solution for managing OpenID Federation trust chains, subordinate entities, and trust marks.
 
-For the changes and rollout steps in this release, see :doc:`upgrades/0.6.0`.
+For the changes and rollout steps in this release, see :doc:`upgrades/0.6.1`.
 
 The system includes:
 
@@ -65,6 +65,7 @@ Documentation Contents
    :maxdepth: 1
    :caption: Upgrades
 
+   upgrades/0.6.1
    upgrades/0.6.0
    postgresql-upgrade
 

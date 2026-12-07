@@ -1,7 +1,8 @@
 [package]
 name = "inmor"
-version = "0.6.0"
+version = "0.6.1"
 edition = "2024"
+rust-version = "1.95"
 
 [[bin]]
 name = "inmor"
@@ -16,23 +17,21 @@ name = "inmor-keygeneration"
 path = "src/bin/inmor-keygeneration/main.rs"
 
 [dependencies]
-# All default features except `http2`: actix-http 3.x implements HTTP/2 with
-# h2 0.3, which has no fix for RUSTSEC-2026-0258 (unbounded empty DATA
-# frames). The TA serves HTTP/1.1; reverse proxies may still offer HTTP/2 to
-# clients.
+# The TA serves HTTP/1.1 and does not use cookies. Leave out `http2` and
+# `cookies` to avoid RUSTSEC-2026-0258 in h2 0.3 and RUSTSEC-2026-0594 in
+# cookie 0.16. Reverse proxies may still offer HTTP/2 to clients.
 actix-web = { version = "4.17.0", default-features = false, features = [
     "macros",
     "compress-brotli",
     "compress-gzip",
     "compress-zstd",
-    "cookies",
     "unicode",
     "compat",
     "ws",
     "rustls-0_23",
 ] }
-jose-rs = { version = "0.12.1", default-features = false, features = ["post-quantum"] }
-kryptering = { version = "0.7.1", default-features = false, features = ["post-quantum"] }
+jose-rs = { version = "0.14.0", default-features = false, features = ["post-quantum"] }
+kryptering = { version = "0.8.0", default-features = false, features = ["post-quantum"] }
 redis = { version = "1.7.1",  features = ["tokio-comp", "connection-manager"] }
 serde = "1.0.219"
 serde_json = "1.0.140"
@@ -42,7 +41,7 @@ lazy_static = "1.5.0"
 # federation requests keep trusting the system CA store (Debian
 # ca-certificates), as with 0.12. `form` is needed for RequestBuilder::form.
 reqwest = { version = "0.13.5", default-features = false, features = ["native-tls", "charset", "http2", "system-proxy", "form"] }
-actix-web-lab = "0.29.5"
+actix-web-lab = "0.30.0"
 tokio = { version = "1", features = ["full"] }
 env_logger = "0.11.8"
 log = "0.4.27"
@@ -59,4 +58,4 @@ tera = { version = "2.4", features = ["glob_fs"] }
 url = "2"
 
 [dev-dependencies]
-syn = { version = "2", features = ["full", "visit"] }
+syn = { version = "3", features = ["full", "visit"] }
