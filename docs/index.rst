@@ -90,6 +90,7 @@ Documentation Contents
    guides/audit-logging
    guides/mfa
    guides/api-keys
+   guides/auth-plugins
    guides/trustmarks
    guides/subordinates
    guides/management-commands
