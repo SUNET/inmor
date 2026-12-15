@@ -14,7 +14,7 @@ The system includes:
 
 .. note::
 
-   Inmor is currently under active development and is not yet production-ready.
+   Inmor is currently under active development, but ready for production usage.
 
 .. danger::
 
